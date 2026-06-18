@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Eclipse Canon-C — a semantic standard library for C99</title>
+<meta name="description" content="Eclipse Canon-C is a header-only semantic standard library for C99: explicit ownership, Result and Option types, arena allocation, fixed-capacity collections, and traceable contracts — designed for formal verification and safety-critical certification." />
+
+<!--
+  ============================================================================
+  Eclipse Canon-C — project landing page
+  Published to https://eclipse.dev/canon-c by the Eclipse publishing tool.
+  Self-contained: no build step, no external JS, no image assets — commit
+  this single file into the project-website repository.
+
+  NOTE on the footer: the Eclipse Foundation maintains an official footer
+  snippet (the Solstice theme) with the canonical, current legal links used
+  across eclipse.dev sites. The footer below is a clean stand-in; before this
+  goes fully public you may want to swap in the official EF footer block so the
+  legal links match other Eclipse ThreadX subproject sites exactly.
+  ============================================================================
+-->
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+<style>
+  :root{
+    --bg:#08090c;
+    --bg-2:#0c0e13;
+    --panel:#0f1218;
+    --ink:#e9ebf1;
+    --muted:#969cab;
+    --faint:#6c7280;
+    --line:rgba(255,255,255,.09);
+    --line-2:rgba(255,255,255,.05);
+    --cyan:#2bd6ec;
+    --violet:#8b6cf2;
+    --magenta:#f0408f;
+    --grad:linear-gradient(120deg,#2bd6ec 0%,#8b6cf2 52%,#f0408f 100%);
+    --grad-v:linear-gradient(180deg,#2bd6ec 0%,#8b6cf2 50%,#f0408f 100%);
+    --display:"Space Grotesk",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    --body:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono","JetBrains Mono","Cascadia Code",Menlo,Consolas,monospace;
+  }
+
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--body);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+    overflow-x:hidden;
+  }
+
+  a{color:inherit;text-decoration:none}
+  :focus-visible{outline:2px solid var(--cyan);outline-offset:3px;border-radius:3px}
+
+  .wrap{width:min(1080px,92vw);margin-inline:auto}
+
+  /* ---- gradient text helper ---- */
+  .grad-text{
+    background:var(--grad);
+    -webkit-background-clip:text;background-clip:text;
+    color:transparent;
+  }
+
+  /* ---- eyebrow / mono labels ---- */
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:.72rem;
+    letter-spacing:.22em;
+    text-transform:uppercase;
+    color:var(--faint);
+  }
+
+  /* ============ NAV ============ */
+  .nav{
+    position:sticky;top:0;z-index:20;
+    backdrop-filter:saturate(140%) blur(10px);
+    background:color-mix(in srgb,var(--bg) 78%,transparent);
+    border-bottom:1px solid var(--line-2);
+  }
+  .nav-in{display:flex;align-items:center;justify-content:space-between;height:62px}
+  .brand{display:flex;align-items:center;gap:.6rem;font-family:var(--display);font-weight:600;letter-spacing:-.01em}
+  .brand img{height:26px;width:26px;display:block}
+  .nav-links{display:flex;gap:1.6rem;align-items:center;font-size:.92rem;color:var(--muted);margin-left:auto}
+  .nav-links a{transition:color .18s ease}
+  .nav-links a:hover{color:var(--ink)}
+  .nav-cta{
+    font-family:var(--mono);font-size:.8rem;letter-spacing:.02em;
+    padding:.45rem .85rem;border:1px solid var(--line);border-radius:7px;color:var(--ink);
+    transition:border-color .18s ease,background .18s ease;
+  }
+  .nav-cta:hover{border-color:var(--cyan);background:rgba(43,214,236,.07)}
+  @media(max-width:720px){.nav-links a:not(.nav-cta){display:none}}
+
+  /* ============ HERO ============ */
+  .hero{position:relative;padding:clamp(4rem,11vw,8.5rem) 0 clamp(3rem,6vw,5rem)}
+  .hero::before{
+    content:"";position:absolute;inset:-20% -10% auto -10%;height:560px;z-index:0;
+    background:radial-gradient(60% 60% at 30% 20%,rgba(43,214,236,.10),transparent 70%),
+               radial-gradient(55% 55% at 78% 38%,rgba(240,64,143,.12),transparent 72%);
+    pointer-events:none;filter:blur(6px);
+  }
+  .hero-in{position:relative;z-index:1}
+  .hero-logo{
+    height:clamp(78px,12vw,118px);width:auto;display:block;margin-bottom:1.7rem;
+    filter:drop-shadow(0 0 40px rgba(139,108,242,.4));
+  }
+  .hero h1{
+    font-family:var(--display);
+    font-weight:700;
+    font-size:clamp(2.9rem,8vw,5.4rem);
+    line-height:.96;
+    letter-spacing:-.035em;
+    margin:0 0 1.1rem;
+  }
+  .thesis{
+    font-family:var(--display);
+    font-weight:400;
+    font-size:clamp(1.15rem,2.6vw,1.7rem);
+    line-height:1.32;
+    letter-spacing:-.01em;
+    color:var(--ink);
+    max-width:30ch;
+    margin:0 0 1.4rem;
+  }
+  .lede{color:var(--muted);max-width:60ch;font-size:1.02rem;margin:0 0 2.1rem}
+  .cta-row{display:flex;flex-wrap:wrap;gap:.8rem;margin-bottom:2.6rem}
+  .btn{
+    font-family:var(--display);font-weight:500;font-size:.98rem;
+    padding:.78rem 1.3rem;border-radius:9px;display:inline-flex;align-items:center;gap:.5rem;
+    transition:transform .16s ease,box-shadow .2s ease,border-color .18s ease,background .18s ease;
+  }
+  .btn-primary{background:var(--grad);color:#06070a;font-weight:600}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 34px -12px rgba(139,108,242,.6)}
+  .btn-ghost{border:1px solid var(--line);color:var(--ink)}
+  .btn-ghost:hover{border-color:var(--violet);background:rgba(139,108,242,.08)}
+
+  /* ledger strip under hero */
+  .ledger-strip{
+    font-family:var(--mono);font-size:.84rem;color:var(--muted);
+    border-top:1px solid var(--line);padding-top:1.2rem;
+    display:flex;flex-wrap:wrap;gap:.4rem 1.5rem;align-items:baseline;
+  }
+  .ledger-strip b{color:var(--ink);font-weight:600}
+  .ledger-strip .sep{color:var(--faint)}
+
+  /* ============ generic section ============ */
+  .section{padding:clamp(3.5rem,8vw,6rem) 0;border-top:1px solid var(--line-2)}
+  .sec-head{margin-bottom:2.6rem;max-width:64ch}
+  .sec-head h2{
+    font-family:var(--display);font-weight:600;letter-spacing:-.02em;
+    font-size:clamp(1.7rem,4vw,2.5rem);line-height:1.1;margin:.6rem 0 .7rem;
+  }
+  .sec-head p{color:var(--muted);font-size:1.04rem;margin:0;max-width:58ch}
+
+  /* ============ ARCHITECTURE — the layer stack (signature) ============ */
+  .stack{display:grid;grid-template-columns:auto 1fr;gap:0}
+  .spine{width:6px;border-radius:6px;background:var(--grad-v);margin-right:1.6rem;align-self:stretch}
+  .strata{display:flex;flex-direction:column;gap:1px;background:var(--line-2);border:1px solid var(--line-2);border-radius:12px;overflow:hidden}
+  .stratum{
+    display:grid;grid-template-columns:200px 1fr;gap:1.4rem;
+    background:var(--bg-2);padding:1.15rem 1.4rem;align-items:baseline;
+    transition:background .18s ease;
+  }
+  .stratum:hover{background:var(--panel)}
+  .stratum .lname{font-family:var(--mono);font-size:.92rem;font-weight:600;color:var(--ink);letter-spacing:-.01em}
+  .stratum .ldesc{color:var(--muted);font-size:.96rem}
+  .stratum .ldesc b{color:var(--ink);font-weight:600}
+  .dep-rule{
+    margin-top:1.1rem;font-family:var(--mono);font-size:.8rem;color:var(--faint);
+    display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;
+  }
+  .dep-rule .flow{color:var(--muted)}
+  @media(max-width:680px){
+    .stratum{grid-template-columns:1fr;gap:.35rem}
+    .spine{display:none}
+    .stack{grid-template-columns:1fr}
+  }
+
+  /* ============ VERIFICATION ledger table ============ */
+  .ledger{
+    border:1px solid var(--line);border-radius:12px;overflow:hidden;
+    font-family:var(--mono);font-size:.86rem;
+  }
+  .ledger .row{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:1rem;padding:.62rem 1.1rem;border-bottom:1px solid var(--line-2)}
+  .ledger .row:last-child{border-bottom:none}
+  .ledger .head{color:var(--faint);text-transform:uppercase;letter-spacing:.12em;font-size:.7rem;background:var(--bg-2)}
+  .ledger .row:not(.head):hover{background:var(--bg-2)}
+  .ledger .hname{color:var(--ink)}
+  .ledger .proved{color:var(--cyan)}
+  .ledger .resid{color:var(--muted);text-align:right}
+  .ledger .total{background:var(--panel);color:var(--ink)}
+  .ledger .total .proved{color:transparent;background:var(--grad);-webkit-background-clip:text;background-clip:text;font-weight:700}
+  .ledger-note{font-family:var(--mono);font-size:.74rem;color:var(--faint);margin-top:.9rem}
+  @media(max-width:620px){
+    .ledger .row{grid-template-columns:1.3fr 1fr;font-size:.8rem}
+    .ledger .resid{display:none}
+  }
+
+  .prover-note{
+    margin-top:1.6rem;display:flex;flex-wrap:wrap;gap:.6rem .9rem;align-items:center;
+    font-family:var(--mono);font-size:.78rem;color:var(--muted);
+  }
+  .chip{border:1px solid var(--line);border-radius:999px;padding:.28rem .7rem;color:var(--ink)}
+
+  /* ============ certification standards ============ */
+  .standards{display:flex;flex-wrap:wrap;gap:.7rem}
+  .std{
+    font-family:var(--mono);font-size:.82rem;color:var(--ink);
+    border:1px solid var(--line);border-radius:8px;padding:.5rem .85rem;
+    position:relative;
+  }
+  .std span{color:var(--faint);font-size:.74rem;display:block;margin-top:.15rem}
+
+  /* ============ resources grid ============ */
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1px;background:var(--line-2);border:1px solid var(--line-2);border-radius:12px;overflow:hidden}
+  .card{background:var(--bg-2);padding:1.5rem;transition:background .18s ease}
+  .card:hover{background:var(--panel)}
+  .card .k{font-family:var(--mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+  .card h3{font-family:var(--display);font-weight:600;font-size:1.15rem;margin:.5rem 0 .4rem;letter-spacing:-.01em}
+  .card h3 .arrow{color:var(--violet);transition:transform .18s ease;display:inline-block}
+  .card:hover h3 .arrow{transform:translate(3px,-3px)}
+  .card p{color:var(--muted);font-size:.92rem;margin:0}
+
+  /* ============ footer ============ */
+  .foot{border-top:1px solid var(--line);padding:2.6rem 0 3rem;margin-top:1rem}
+  .foot-top{display:flex;flex-wrap:wrap;gap:1.4rem;justify-content:space-between;align-items:flex-start}
+  .foot .brand{margin-bottom:.7rem}
+  .lic{font-family:var(--mono);font-size:.78rem;color:var(--muted);max-width:52ch;line-height:1.7}
+  .lic b{color:var(--ink);font-weight:600}
+  .foot-links{display:flex;flex-wrap:wrap;gap:.4rem 1.3rem;font-size:.84rem;color:var(--muted)}
+  .foot-links a:hover{color:var(--ink)}
+  .copyright{margin-top:1.8rem;font-size:.8rem;color:var(--faint);border-top:1px solid var(--line-2);padding-top:1.4rem}
+  .copyright a{color:var(--muted)}
+  .copyright a:hover{color:var(--ink)}
+</style>
+</head>
+
+<body>
+
+<!-- ============ NAV ============ -->
+<header class="nav">
+  <div class="wrap nav-in">
+    <nav class="nav-links" aria-label="Primary">
+      <a href="#architecture">Architecture</a>
+      <a href="#resources">Resources</a>
+      <a class="nav-cta" href="https://github.com/eclipse-canon-c">GitHub&nbsp;↗</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ============ HERO ============ -->
+  <section class="hero">
+    <div class="wrap hero-in">
+      <p class="eyebrow">Eclipse&nbsp;ThreadX&nbsp;· Eclipse&nbsp;Foundation</p>
+      <h1><span class="grad-text">Canon-C</span></h1>
+      <p class="thesis">A semantic standard library for C99 — written to be read, engineered to be proved.</p>
+      <p class="lede">
+        Canon-C is a header-only vocabulary that sits above the RTOS kernel and below your
+        application logic. The same discipline that makes it readable makes it verifiable.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/eclipse-canon-c">Browse the source ↗</a>
+        <a class="btn btn-ghost" href="https://projects.eclipse.org/projects/iot.threadx.canon-c">Project proposal ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ WHAT IT IS ============ -->
+  <section class="section">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">The gap it closes</p>
+        <h2>Every safety-critical C team rebuilds the same infrastructure. Canon-C is the shared, verifiable version of it.</h2>
+        <p>
+          Arena allocators, fixed-capacity collections, error-handling conventions, ownership
+          patterns, contract checking — privately re-implemented and re-verified for every
+          certification effort. Canon-C unifies them into one disciplined C99 standard library.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ARCHITECTURE (signature) ============ -->
+  <section class="section" id="architecture">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">Strict layering · semantic depth</p>
+        <h2>Six layers, organized by depth — not feature count.</h2>
+        <p>
+          Lower layers define unavoidable mechanics; higher layers build meaning on top. Each
+          module is independently usable. The gradient runs the way the dependencies do.
+        </p>
+      </div>
+
+      <div class="stack">
+        <div class="spine" aria-hidden="true"></div>
+        <div>
+          <div class="strata">
+            <div class="stratum">
+              <div class="lname">util/</div>
+              <div class="ldesc"><b>Application-level utilities.</b> Strings, logging, file I/O, parsing, RNG, timing — all configured from lower layers from day one.</div>
+            </div>
+            <div class="stratum">
+              <div class="lname">algo/</div>
+              <div class="ldesc"><b>Algorithms on collections.</b> map, filter, fold, find, search, sort, unique — generic, typed-macro, and fully-typed instantiation levels.</div>
+            </div>
+            <div class="stratum">
+              <div class="lname">data/</div>
+              <div class="ldesc"><b>Fixed-capacity collections.</b> Vectors, deques, hashmaps, priority queues, bitsets, ring buffers — caller-owned, no hidden allocation.</div>
+            </div>
+            <div class="stratum">
+              <div class="lname">semantics/</div>
+              <div class="ldesc"><b>Explicit semantic types.</b> <b>Option&lt;T&gt;</b>, <b>Result&lt;T,E&gt;</b>, borrowed views, and structured diagnostics that carry context with no allocation.</div>
+            </div>
+            <div class="stratum">
+              <div class="lname">core/</div>
+              <div class="ldesc"><b>Memory &amp; ownership.</b> Arena and pool allocators, slices, region-based lifetimes, scope-bound cleanup, ownership annotations.</div>
+            </div>
+            <div class="stratum">
+              <div class="lname">core/primitives/</div>
+              <div class="ldesc"><b>The bedrock.</b> Fixed-width types, overflow-checked arithmetic, pointer alignment, lifetime tokens, and grep-able contracts.</div>
+            </div>
+          </div>
+          <p class="dep-rule">
+            <span class="flow">core/primitives → core → semantics → data → algo → util</span>
+            &nbsp;·&nbsp; upward and circular dependencies are forbidden.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CERTIFICATION ============ -->
+  <section class="section">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">Built for the toolchain auditors already trust</p>
+        <h2>Designed to support certification, on the standards that govern critical software.</h2>
+        <p>
+          Canon-C targets plain C99 with no compiler extensions required, is freestanding-safe in
+          its core layers, and is designed to be verified with Frama-C, compiled with CompCert, and
+          analyzed with aiT for WCET bounds — the certification evidence is reusable across efforts.
+        </p>
+      </div>
+      <div class="standards">
+        <div class="std">DO-178C <span>Avionics</span></div>
+        <div class="std">ISO 26262 <span>Automotive · ASIL</span></div>
+        <div class="std">IEC 62304 <span>Medical</span></div>
+        <div class="std">IEC 61508 <span>Industrial · SIL</span></div>
+        <div class="std">EN 50128 <span>Railway</span></div>
+        <div class="std">ECSS-E-ST-40C <span>Space</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ RESOURCES ============ -->
+  <section class="section" id="resources">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">Get involved</p>
+        <h2>Read it, build with it, contribute.</h2>
+      </div>
+      <div class="grid">
+        <a class="card" href="https://github.com/eclipse-canon-c">
+          <p class="k">Source</p>
+          <h3>GitHub organization <span class="arrow">↗</span></h3>
+          <p>The headers, tests, CI pipeline, and verification record. Header-only — clone and include.</p>
+        </a>
+        <a class="card" href="https://projects.eclipse.org/projects/iot.threadx.canon-c">
+          <p class="k">Governance</p>
+          <h3>Project page <span class="arrow">↗</span></h3>
+          <p>The Eclipse project home: proposal, committers, governance, and developer resources.</p>
+        </a>
+        <a class="card" href="https://accounts.eclipse.org/mailing-list/canon-c-dev">
+          <p class="k">Discuss</p>
+          <h3>Mailing list <span class="arrow">↗</span></h3>
+          <p>canon-c-dev — design discussion, feedback on the layering, and contribution coordination.</p>
+        </a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-top">
+      <div>
+        <a class="brand" href="#top" aria-label="Canon-C home">
+              <span>Canon-C</span>
+        </a>
+        <p class="lic">
+          Licensed under <b>MIT</b> for human-authored content, with substantially AI-generated
+          portions additionally dedicated to the public domain under <b>CC0-1.0</b>. Header-only and
+          permissive — no copyleft obligation, commercial or non-commercial.
+        </p>
+      </div>
+      <nav class="foot-links" aria-label="Eclipse Foundation">
+        <a href="https://www.eclipse.org/">Eclipse Foundation</a>
+        <a href="https://www.eclipse.org/legal/privacy/">Privacy Policy</a>
+        <a href="https://www.eclipse.org/legal/terms-of-use/">Terms of Use</a>
+        <a href="https://www.eclipse.org/legal/copyright/">Copyright Agent</a>
+        <a href="https://www.eclipse.org/legal/">Legal</a>
+      </nav>
+    </div>
+    <p class="copyright">
+      Copyright © Eclipse Foundation, Inc. and the Eclipse Canon-C contributors. Eclipse Canon-C is a
+      subproject of <a href="https://projects.eclipse.org/projects/iot.threadx">Eclipse ThreadX</a>.
+      "Eclipse" and the Eclipse logo are trademarks of the Eclipse Foundation, Inc.
+    </p>
+  </div>
+</footer>
+
+</body>
+</html>
